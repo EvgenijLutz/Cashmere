@@ -156,6 +156,11 @@ public extension CALayer {
     }
     
     
+    func setCornerRadiusAnimatedIfNeeded(_ cornerRadius: CGFloat) {
+        performAnimatedIfNeeded(cornerRadius, keyPath: \.cornerRadius, "cornerRadius")
+    }
+    
+    
     func setBackgroundColorAnimatedIfNeeded(_ backgroundColor: CGColor?) {
         performAnimatedIfNeeded(backgroundColor, keyPath: \.backgroundColor, "backgroundColor")
     }
@@ -197,6 +202,11 @@ public extension CALayer {
 public extension CAShapeLayer {
     func setPathAnimatedIfNeeded(_ targetPath: CGPath) {
         performAnimatedIfNeeded(targetPath, keyPath: \.path, "path")
+    }
+    
+    
+    func setFillColorAnimatedIfNeeded(_ fillColor: CGColor?) {
+        performAnimatedIfNeeded(fillColor, keyPath: \.fillColor, "fillColor")
     }
     
 }

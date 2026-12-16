@@ -124,7 +124,8 @@ public extension PlatformColor {
 
 public extension PlatformColor {
     static func rgba(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat, _ alpha: CGFloat) -> PlatformColor {
-        return .init(red: red, green: green, blue: blue, alpha: alpha)
+        //return .init(red: red, green: green, blue: blue, alpha: alpha)
+        return .init(displayP3Red: red, green: green, blue: blue, alpha: alpha)
     }
     
     static func rgba(_ lightRed: CGFloat, _ lightGreen: CGFloat, _ lightBlue: CGFloat, _ lightAlpha: CGFloat,
