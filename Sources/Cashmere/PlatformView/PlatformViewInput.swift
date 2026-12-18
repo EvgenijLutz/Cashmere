@@ -12,40 +12,42 @@ import CMPlatform
 ///
 /// Can be a mouse or a touch.
 public class CMTouchRecord {
-    public var location: CGPoint = .zero
-#if os(macOS)
-    var id: UInt64
-    init(id: UInt64) {
-        self.id = id
+    public private(set) var initialLocation: CGPoint
+    public private(set) var previousLocation: CGPoint
+    public var location: CGPoint {
+        willSet {
+            previousLocation = location
+        }
     }
-#elseif os(iOS)
-    weak let touch: UITouch?
-    
-    init(touch: UITouch) {
-        self.touch = touch
+
+
+    init(location: CGPoint) {
+        initialLocation = location
+        previousLocation = location
+        self.location = location
     }
+
+#if os(iOS)
+    weak var touch: UITouch?
 #endif
 }
 
 
 extension PlatformView {
 #if os(macOS)
-    func getTouch(for event: NSEvent) -> CMTouchRecord {
-        var location = convert(event.locationInWindow, to: nil)
+    func getTouch(for event: NSEvent, began: Bool = false) -> CMTouchRecord {
+        var location = convert(event.locationInWindow, from: nil)
         if isFlipped == false {
             location.y = frame.height - location.y
         }
         
-        let id = event.uniqueID
-        if let record = touchCollection.first(where: { $0.id == id }) {
+        if began == false, let record = touchCollection.first {
             record.location = location
             return record
         }
-        
-        print("Create new touch with id \(id)")
-        let record = CMTouchRecord(id: id)
-        record.location = location
-        touchCollection.append(record)
+
+        let record = CMTouchRecord(location: location)
+        touchCollection = [record]
         return record
     }
 #elseif os(iOS)
@@ -58,8 +60,8 @@ extension PlatformView {
             return record
         }
         
-        let record = CMTouchRecord(touch: touch)
-        record.location = location
+        let record = CMTouchRecord(location: location)
+        record.touch = touch
         touchCollection.append(record)
         return record
     }
@@ -72,11 +74,19 @@ public extension PlatformView {
     
     override func mouseDown(with event: NSEvent) {
         withCurrentAppearance {
-            let record = getTouch(for: event)
+            let record = getTouch(for: event, began: true)
             platformTouchDown(record)
         }
     }
     
+    override func mouseDragged(with event: NSEvent) {
+        withCurrentAppearance {
+            let record = getTouch(for: event)
+            platformTouchMove(record)
+        }
+    }
+
+
     override func mouseMoved(with event: NSEvent) {
         withCurrentAppearance {
             let record = getTouch(for: event)
@@ -111,8 +121,9 @@ public extension PlatformView {
     
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         withCurrentAppearance {
-            for touch in touches {
-                let record = getTouch(for: touch)
+            // Update both fingers before either callback reads the pinch geometry.
+            let records = touches.map { getTouch(for: $0) }
+            for record in records {
                 platformTouchMove(record)
             }
         }
