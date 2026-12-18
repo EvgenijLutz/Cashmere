@@ -43,6 +43,7 @@ extension PlatformEdgeInsets: @retroactive Equatable {
 open class PlatformView: CMView {
     public override init(frame frameRect: PlatformRect) {
         super.init(frame: frameRect)
+        setupTouchInput()
         setWantsLayer()
         setupLayout()
         updateLayout()
@@ -53,11 +54,20 @@ open class PlatformView: CMView {
     
     public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        setupTouchInput()
         setWantsLayer()
         setupLayout()
         updateLayout()
         callUpdateAppearance()
         registerForAppearanceUpdates()
+    }
+    
+    
+    private func setupTouchInput() {
+#if os(iOS)
+        isMultipleTouchEnabled = true
+        backgroundColor = .clear
+#endif
     }
     
     
@@ -188,6 +198,24 @@ open class PlatformView: CMView {
         true
     }
 #endif
+    
+    // MARK: Mouse and touch input
+    
+    /// Current touches.
+    var touchCollection: [CMTouchRecord] = []
+    
+    /// Touch down event. Override to implement custom logic.
+    open func platformTouchDown(_ record: CMTouchRecord) {
+        // Implemented by subclasses
+    }
+    
+    open func platformTouchCancel(_ record: CMTouchRecord) {
+        // Implemented by subclasses
+    }
+    
+    open func platformTouchEnd(_ record: CMTouchRecord) {
+        // Implemented by subclasses
+    }
 }
 
 
