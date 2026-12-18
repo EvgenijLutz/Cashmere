@@ -209,6 +209,11 @@ open class PlatformView: CMView {
         // Implemented by subclasses
     }
     
+    /// Touch move event. Override to implement custom logic.
+    open func platformTouchMove(_ record: CMTouchRecord) {
+        // Implemented by subclasses
+    }
+    
     open func platformTouchCancel(_ record: CMTouchRecord) {
         // Implemented by subclasses
     }

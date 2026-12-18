@@ -77,6 +77,13 @@ public extension PlatformView {
         }
     }
     
+    override func mouseMoved(with event: NSEvent) {
+        withCurrentAppearance {
+            let record = getTouch(for: event)
+            platformTouchMove(record)
+        }
+    }
+    
     override func mouseCancelled(with event: NSEvent) {
         withCurrentAppearance {
             let record = getTouch(for: event)
@@ -102,6 +109,14 @@ public extension PlatformView {
         }
     }
     
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        withCurrentAppearance {
+            for touch in touches {
+                let record = getTouch(for: touch)
+                platformTouchMove(record)
+            }
+        }
+    }
     
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         withCurrentAppearance {
@@ -110,8 +125,7 @@ public extension PlatformView {
                 platformTouchCancel(record)
             }
         }
-    }
-    
+    }    
     
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         withCurrentAppearance {
