@@ -402,10 +402,9 @@ public extension CMView {
             performAnimation(animation, duration: duration, changes)
         }
         else {
-            //CATransaction.begin()
-            //CATransaction.setDisableActions(true)
-            changes()
-            //CATransaction.commit()
+            CATransaction.withoutImplicitAnimations {
+                changes()
+            }
         }
     }
     

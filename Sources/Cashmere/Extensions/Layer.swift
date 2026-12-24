@@ -11,18 +11,18 @@ import CMPlatform
 
 @MainActor
 public extension CATransaction {
-    private static var disabledActions: Bool = false
+    private static var _disabledActions: Bool = false
     static func withoutImplicitAnimations(_ action: () -> Void) {
-        if disabledActions {
+        if _disabledActions {
             action()
             return
         }
         
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        disabledActions = true
+        _disabledActions = true
         action()
-        disabledActions = false
+        _disabledActions = false
         CATransaction.commit()
     }
 }
