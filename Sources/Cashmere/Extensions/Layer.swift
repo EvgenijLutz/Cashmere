@@ -200,7 +200,7 @@ public extension CALayer {
 
 @MainActor
 public extension CAShapeLayer {
-    func setPathAnimatedIfNeeded(_ targetPath: CGPath) {
+    func setPathAnimatedIfNeeded(_ targetPath: CGPath?) {
         performAnimatedIfNeeded(targetPath, keyPath: \.path, "path")
     }
     
