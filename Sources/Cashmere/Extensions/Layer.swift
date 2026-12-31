@@ -165,11 +165,23 @@ public extension CALayer {
 #else
         //frame = targetframe
         //setPositionAnimatedIfNeeded(targetFrame.origin)
-        setPositionAnimatedIfNeeded(.init(
-            x: targetFrame.origin.x + targetFrame.size.width * anchorPoint.x,
-            y: targetFrame.origin.y + targetFrame.size.height * anchorPoint.y
-        ))
-        
+        let anchor = anchorPoint
+        let target = CGPoint(
+            x: targetFrame.origin.x + targetFrame.size.width * anchor.x,
+            y: targetFrame.origin.y + targetFrame.size.height * anchor.y
+        )
+
+        // Treat the frame as one update. Active animations still need per-property cancellation or retargeting.
+        if CATransaction._immediateLayout && animationKeys() == nil {
+            if position != target {
+                position = target
+            }
+            if bounds.size != targetFrame.size {
+                bounds.size = targetFrame.size
+            }
+            return
+        }
+        setPositionAnimatedIfNeeded(target)
         setBoundsSizeAnimatedIfNeeded(targetFrame.size)
 #endif
     }
