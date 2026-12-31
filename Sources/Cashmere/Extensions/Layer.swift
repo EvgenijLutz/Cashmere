@@ -12,6 +12,25 @@ import CMPlatform
 @MainActor
 public extension CATransaction {
     private static var _disabledActions: Bool = false
+    fileprivate static var _immediateLayout = false
+
+
+    /// Resolve the enclosing animation once. Unanimated interactive passes can write directly when no animation needs cancelling.
+    static func withLayoutUpdates(_ action: () -> Void) {
+        let previous = _immediateLayout
+        _immediateLayout = getCurrentUIAnimationDuration() <= 0.01
+        defer {
+            _immediateLayout = previous
+        }
+        if _immediateLayout {
+            withoutImplicitAnimations(action)
+        }
+        else {
+            action()
+        }
+    }
+
+
     static func withoutImplicitAnimations(_ action: () -> Void) {
         if _disabledActions {
             action()
@@ -157,6 +176,15 @@ public extension CALayer {
     
     
     func setCornerRadiusAnimatedIfNeeded(_ cornerRadius: CGFloat) {
+        if animationKeys() == nil {
+            if self.cornerRadius == cornerRadius {
+                return
+            }
+            if CATransaction._immediateLayout {
+                self.cornerRadius = cornerRadius
+                return
+            }
+        }
         performAnimatedIfNeeded(cornerRadius, keyPath: \.cornerRadius, "cornerRadius")
     }
     
@@ -167,6 +195,15 @@ public extension CALayer {
     
     
     func setBoundsAnimatedIfNeeded(_ targetBounds: CGRect) {
+        if animationKeys() == nil {
+            if self.bounds == targetBounds {
+                return
+            }
+            if CATransaction._immediateLayout {
+                self.bounds = targetBounds
+                return
+            }
+        }
         performAnimatedIfNeeded(targetBounds, keyPath: \.bounds, "bounds")
     }
     
@@ -177,16 +214,43 @@ public extension CALayer {
     
     
     func setPositionAnimatedIfNeeded(_ targetPosition: CGPoint) {
+        if animationKeys() == nil {
+            if self.position == targetPosition {
+                return
+            }
+            if CATransaction._immediateLayout {
+                self.position = targetPosition
+                return
+            }
+        }
         performAnimatedIfNeeded(targetPosition, keyPath: \.position, "position")
     }
     
     
     func setBoundsSizeAnimatedIfNeeded(_ targetSize: CGSize) {
+        if animationKeys() == nil {
+            if self.bounds.size == targetSize {
+                return
+            }
+            if CATransaction._immediateLayout {
+                self.bounds.size = targetSize
+                return
+            }
+        }
         performAnimatedIfNeeded(targetSize, keyPath: \.bounds.size, "bounds.size")
     }
     
     
     func setTransformAnimatedIfNeeded(_ targetTransform: CATransform3D) {
+        if animationKeys() == nil {
+            if CATransform3DEqualToTransform(transform, targetTransform) {
+                return
+            }
+            if CATransaction._immediateLayout {
+                self.transform = targetTransform
+                return
+            }
+        }
         performAnimatedIfNeeded(targetTransform, keyPath: \.transform, "transform")
     }
     
@@ -201,6 +265,10 @@ public extension CALayer {
 @MainActor
 public extension CAShapeLayer {
     func setPathAnimatedIfNeeded(_ targetPath: CGPath?) {
+        if CATransaction._immediateLayout && animationKeys() == nil {
+            path = targetPath
+            return
+        }
         performAnimatedIfNeeded(targetPath, keyPath: \.path, "path")
     }
     
